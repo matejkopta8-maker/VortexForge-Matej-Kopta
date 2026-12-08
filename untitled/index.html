@@ -1,0 +1,2581 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VortexForge | Elitná Esport Organizácia</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome pre ikony -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* ZÁKLADNÉ NASTAVENIA */
+        :root {
+            --bg-dark: #07050f;
+            --bg-card: rgba(20, 16, 38, 0.74);
+            --primary: #8b5cf6;
+            --primary-glow: rgba(139, 92, 246, 0.6);
+            --accent-cyan: #06b6d4;
+            --accent-green: #10b981;
+            --text-main: #ffffff;
+            --text-muted: #9ca3af;
+            --border-subtle: rgba(139, 92, 246, 0.25);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1, h2, h3, h4, .brand-name, .btn-primary, .btn-secondary, .game-tag, .countdown-box, .ticker-content {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* INTERAKTÍVNA SVETELNÁ AURA ZA KURZOROM */
+        #cursor-glow {
+            position: fixed;
+            width: 450px;
+            height: 450px;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.14) 0%, rgba(6, 182, 212, 0.05) 40%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: -1;
+            transition: opacity 0.3s ease;
+        }
+
+        /* VIACVRSTVOVÉ POZADIE */
+        .bg-wrapper {
+            position: fixed;
+            inset: 0;
+            z-index: -3;
+            background:
+                    radial-gradient(circle at 15% 20%, rgba(139, 92, 246, 0.16) 0%, transparent 45%),
+                    radial-gradient(circle at 85% 75%, rgba(6, 182, 212, 0.12) 0%, transparent 45%),
+                    radial-gradient(circle at 50% 50%, #120c26 0%, #06040c 100%);
+        }
+
+        .cyber-grid {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background-image:
+                    linear-gradient(to right, rgba(139, 92, 246, 0.06) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(139, 92, 246, 0.06) 1px, transparent 1px);
+            background-size: 50px 50px;
+            mask-image: radial-gradient(ellipse at center, black 40%, transparent 85%);
+            -webkit-mask-image: radial-gradient(ellipse at center, black 40%, transparent 85%);
+            pointer-events: none;
+        }
+
+        /* PLÁVAJÚCE HERNÉ IKONY V POZADÍ */
+        .gaming-bg-elements {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .floating-gear {
+            position: absolute;
+            bottom: -150px;
+            opacity: 0;
+            animation: floatGear linear infinite;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gear-1 { left: 5%;  font-size: 5rem;   animation-duration: 22s; animation-delay: 0s;  color: rgba(139, 92, 246, 0.16); filter: drop-shadow(0 0 12px rgba(139, 92, 246, 0.3)); }
+        .gear-2 { left: 17%; font-size: 6.5rem; animation-duration: 28s; animation-delay: 4s;  color: rgba(6, 182, 212, 0.14);  filter: drop-shadow(0 0 12px rgba(6, 182, 212, 0.25)); }
+        .gear-3 { left: 31%; font-size: 4rem;   animation-duration: 19s; animation-delay: 2s;  color: rgba(167, 139, 250, 0.18); filter: drop-shadow(0 0 10px rgba(139, 92, 246, 0.3)); }
+        .gear-4 { left: 48%; font-size: 5.5rem; animation-duration: 25s; animation-delay: 7s;  color: rgba(139, 92, 246, 0.14); filter: drop-shadow(0 0 12px rgba(139, 92, 246, 0.25)); }
+        .gear-5 { left: 63%; font-size: 7rem;   animation-duration: 30s; animation-delay: 1s;  color: rgba(139, 92, 246, 0.15); filter: drop-shadow(0 0 12px rgba(139, 92, 246, 0.25)); }
+        .gear-6 { left: 77%; font-size: 4.2rem; animation-duration: 21s; animation-delay: 5s;  color: rgba(6, 182, 212, 0.16);  filter: drop-shadow(0 0 10px rgba(6, 182, 212, 0.3)); }
+        .gear-7 { left: 89%; font-size: 5rem;   animation-duration: 24s; animation-delay: 9s;  color: rgba(167, 139, 250, 0.16); filter: drop-shadow(0 0 12px rgba(139, 92, 246, 0.3)); }
+        .gear-8 { left: 40%; font-size: 3.8rem; animation-duration: 17s; animation-delay: 11s; color: rgba(6, 182, 212, 0.15);  filter: drop-shadow(0 0 10px rgba(6, 182, 212, 0.25)); }
+
+        @keyframes floatGear {
+            0% { transform: translateY(0) translateX(0) rotate(-15deg) scale(0.95); opacity: 0; }
+            15% { opacity: 1; }
+            50% { transform: translateY(-55vh) translateX(25px) rotate(160deg) scale(1); }
+            85% { opacity: 1; }
+            100% { transform: translateY(-120vh) translateX(-20px) rotate(345deg) scale(0.95); opacity: 0; }
+        }
+
+        /* PROFI E-ŠPORT LOGO */
+        .vf-logo-svg {
+            height: 48px;
+            width: auto;
+            filter: drop-shadow(0 0 14px rgba(139, 92, 246, 0.65));
+            transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.35s ease;
+        }
+
+        .logo-container:hover .vf-logo-svg {
+            transform: scale(1.08) rotate(-2deg);
+            filter: drop-shadow(0 0 22px rgba(6, 182, 212, 0.85));
+        }
+
+        .vf-core-pulse {
+            animation: coreGlow 2.4s ease-in-out infinite;
+            transform-origin: center;
+        }
+
+        @keyframes coreGlow {
+            0%, 100% { opacity: 0.85; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.08); }
+        }
+
+        .logo-container:hover .brand-name {
+            animation: cyberGlitch 0.35s ease;
+        }
+
+        @keyframes cyberGlitch {
+            0% { transform: translate(0); text-shadow: none; }
+            25% { transform: translate(-2px, 1px); text-shadow: 2px 0 #06b6d4, -2px 0 #ef4444; }
+            50% { transform: translate(2px, -1px); text-shadow: -2px 0 #06b6d4, 2px 0 #8b5cf6; }
+            75% { transform: translate(-1px, -1px); text-shadow: 1px 0 #06b6d4; }
+            100% { transform: translate(0); text-shadow: none; }
+        }
+
+        /* HLAVIČKA */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 85px;
+            background: rgba(7, 5, 15, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 5%;
+            z-index: 1000;
+            border-bottom: 1px solid var(--border-subtle);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .brand-name {
+            font-size: 1.45rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: #ffffff;
+        }
+
+        .brand-name span {
+            background: linear-gradient(90deg, #8b5cf6, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 24px;
+        }
+
+        nav ul li a {
+            text-decoration: none;
+            color: #d1d5db;
+            font-weight: 600;
+            font-size: 0.9rem;
+            position: relative;
+            padding: 6px 0;
+            transition: color 0.3s ease;
+        }
+
+        nav ul li a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #8b5cf6, #06b6d4);
+            transition: width 0.3s ease;
+        }
+
+        nav ul li a:hover, nav ul li a.active {
+            color: #ffffff;
+            text-shadow: 0 0 12px var(--primary-glow);
+        }
+
+        nav ul li a:hover::after, nav ul li a.active::after {
+            width: 100%;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .cart-badge-btn {
+            background: rgba(139, 92, 246, 0.15);
+            border: 1px solid var(--border-subtle);
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.25s ease;
+        }
+
+        .cart-badge-btn:hover {
+            border-color: var(--accent-cyan);
+            background: rgba(6, 182, 212, 0.15);
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background: var(--accent-cyan);
+            color: #05030b;
+            font-size: 0.7rem;
+            font-weight: 900;
+            width: 19px;
+            height: 19px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .live-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: #ef4444;
+            border-radius: 50%;
+            margin-right: 6px;
+            box-shadow: 0 0 8px #ef4444;
+            animation: pulseLive 1.5s infinite;
+        }
+
+        @keyframes pulseLive {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.4); opacity: 0.6; }
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: 1px solid var(--border-subtle);
+            color: #fff;
+            font-size: 1.3rem;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        /* TLAČIDLÁ */
+        .btn-primary {
+            background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+            color: #ffffff;
+            padding: 12px 24px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.82rem;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(139, 92, 246, 0.8);
+            background: linear-gradient(135deg, #9d71fa 0%, #7c3aed 100%);
+        }
+
+        .btn-secondary {
+            background: rgba(139, 92, 246, 0.08);
+            backdrop-filter: blur(8px);
+            color: #ffffff;
+            border: 1px solid var(--primary);
+            padding: 12px 24px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.82rem;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(139, 92, 246, 0.25);
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
+        }
+
+        /* PODSTRÁNKY */
+        .page-section {
+            display: none;
+            padding-top: 125px;
+            flex: 1;
+            animation: fadeInPage 0.4s ease forwards;
+        }
+
+        #page-home {
+            display: block;
+            padding-top: 85px;
+        }
+
+        @keyframes fadeInPage {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* HERO SEKCIA + LIVE ODPOČET */
+        .hero {
+            min-height: calc(100vh - 140px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 45px 20px;
+            position: relative;
+        }
+
+        .hero-content {
+            max-width: 960px;
+            z-index: 2;
+        }
+
+        .hero-badge {
+            background: rgba(139, 92, 246, 0.15);
+            border: 1px solid rgba(139, 92, 246, 0.5);
+            color: #ddd6fe;
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 22px;
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.2);
+        }
+
+        .hero-content h1 {
+            font-size: clamp(2.4rem, 5.5vw, 4.3rem);
+            font-weight: 900;
+            margin-bottom: 18px;
+            line-height: 1.12;
+            letter-spacing: 1px;
+        }
+
+        .hero-content h1 span {
+            background: linear-gradient(90deg, #a78bfa 0%, #8b5cf6 50%, #22d3ee 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 25px rgba(139, 92, 246, 0.45));
+        }
+
+        .hero-subtitle {
+            color: var(--text-muted);
+            font-size: 1.08rem;
+            max-width: 720px;
+            margin: 0 auto 30px;
+            line-height: 1.7;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 18px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 42px;
+        }
+
+        /* WIDGET ODPOČTU DO NAJBLIŽŠIEHO ZÁPASU */
+        .next-match-banner {
+            background: rgba(16, 12, 32, 0.82);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(139, 92, 246, 0.35);
+            border-radius: 14px;
+            padding: 18px 28px;
+            display: inline-flex;
+            align-items: center;
+            gap: 28px;
+            flex-wrap: wrap;
+            justify-content: center;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.45), inset 0 0 20px rgba(139, 92, 246, 0.08);
+        }
+
+        .next-match-label {
+            text-align: left;
+        }
+
+        .next-match-label span {
+            display: block;
+            font-size: 0.72rem;
+            color: var(--accent-cyan);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .next-match-label strong {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            color: #fff;
+        }
+
+        .countdown-boxes {
+            display: flex;
+            gap: 12px;
+        }
+
+        .countdown-box {
+            background: rgba(7, 5, 15, 0.85);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 8px;
+            padding: 8px 14px;
+            min-width: 64px;
+            text-align: center;
+        }
+
+        .countdown-box .num {
+            font-size: 1.35rem;
+            font-weight: 900;
+            color: #a78bfa;
+            display: block;
+        }
+
+        .countdown-box .unit {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* BEŽIACI NEÓNOVÝ TICKER PÁS */
+        .esport-ticker {
+            background: linear-gradient(90deg, rgba(139, 92, 246, 0.18), rgba(6, 182, 212, 0.18));
+            border-top: 1px solid rgba(139, 92, 246, 0.35);
+            border-bottom: 1px solid rgba(6, 182, 212, 0.35);
+            padding: 12px 0;
+            overflow: hidden;
+            white-space: nowrap;
+            position: relative;
+        }
+
+        .ticker-track {
+            display: inline-block;
+            animation: tickerScroll 28s linear infinite;
+        }
+
+        .esport-ticker:hover .ticker-track {
+            animation-play-state: paused;
+        }
+
+        .ticker-content {
+            display: inline-flex;
+            align-items: center;
+            gap: 40px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            color: #e5e7eb;
+            padding-right: 40px;
+        }
+
+        .ticker-content span i {
+            color: var(--accent-cyan);
+            margin-right: 8px;
+        }
+
+        @keyframes tickerScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* ŠTATISTIKY */
+        .stats-bar {
+            background: rgba(15, 11, 29, 0.75);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 45px 5%;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            text-align: center;
+        }
+
+        .stat-item {
+            padding: 15px;
+            border-radius: 10px;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-item:hover {
+            transform: translateY(-4px);
+        }
+
+        .stat-item h3 {
+            font-size: 2.6rem;
+            background: linear-gradient(180deg, #ffffff 20%, #a78bfa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+        }
+
+        .stat-item p {
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+        }
+
+        /* DOMOVSKÉ WIDGETY (MVP + HIGHLIGHT + SIMULÁTOR SÉRIE) */
+        .home-widgets-grid {
+            max-width: 1240px;
+            margin: 50px auto 75px;
+            padding: 0 5%;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .home-widget-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 26px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.38);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .mvp-poll-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .mvp-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .mvp-btn {
+            background: rgba(7, 5, 15, 0.85);
+            border: 1px solid rgba(139, 92, 246, 0.35);
+            color: #fff;
+            padding: 12px 10px;
+            border-radius: 10px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.25s ease;
+        }
+
+        .mvp-btn:hover {
+            border-color: var(--accent-cyan);
+            transform: translateY(-2px);
+            box-shadow: 0 0 16px rgba(6, 182, 212, 0.25);
+        }
+
+        .mvp-btn.voted {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.35), rgba(6, 182, 212, 0.25));
+            border-color: var(--accent-cyan);
+        }
+
+        .mvp-votes {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.78rem;
+            color: var(--accent-cyan);
+        }
+
+        .highlight-preview {
+            background: rgba(7, 5, 15, 0.85);
+            border: 1px solid rgba(139, 92, 246, 0.25);
+            border-radius: 10px;
+            padding: 16px;
+            margin: 10px 0 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .highlight-play-circle {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8b5cf6, #06b6d4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            color: #fff;
+            flex-shrink: 0;
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+        }
+
+        .sim-result-box {
+            background: rgba(7, 5, 15, 0.85);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            border-radius: 10px;
+            padding: 14px;
+            margin: 10px 0 16px;
+            text-align: center;
+            min-height: 82px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* NADPISY SEKCIÍ */
+        .section-title {
+            text-align: center;
+            margin-bottom: 45px;
+            padding: 0 20px;
+        }
+
+        .section-title h2 {
+            font-size: clamp(2rem, 4vw, 2.8rem);
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .section-title h2 span {
+            color: var(--primary);
+            text-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+        }
+
+        .section-title p {
+            color: var(--text-muted);
+            max-width: 700px;
+            margin: 0 auto;
+            font-size: 0.98rem;
+            line-height: 1.65;
+        }
+
+        /* TÍMY + 3D TILT KARTY */
+        .teams-section,
+        .tournaments-section,
+        .shop-section,
+        .news-section,
+        .tryouts-section {
+            padding: 10px 5% 100px;
+        }
+
+        .teams-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            max-width: 1280px;
+            margin: 0 auto;
+            perspective: 1000px;
+        }
+
+        .team-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 28px 20px;
+            text-align: center;
+            transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.15s ease-out;
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .team-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--primary), var(--accent-cyan), transparent);
+            opacity: 0;
+            transition: opacity 0.35s ease;
+        }
+
+        .team-card:hover {
+            border-color: rgba(139, 92, 246, 0.75);
+            box-shadow: 0 15px 40px rgba(139, 92, 246, 0.28);
+        }
+
+        .team-card:hover::before {
+            opacity: 1;
+        }
+
+        .team-icon {
+            width: 68px;
+            height: 68px;
+            margin: 0 auto 16px;
+            background: rgba(139, 92, 246, 0.12);
+            border: 1px solid rgba(139, 92, 246, 0.35);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: #a78bfa;
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.2);
+        }
+
+        .team-card h3 {
+            font-size: 1.32rem;
+            margin-bottom: 12px;
+        }
+
+        .team-desc {
+            color: var(--text-muted);
+            font-size: 0.84rem;
+            line-height: 1.55;
+            margin-bottom: 14px;
+        }
+
+        .team-stats-mini {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid rgba(139, 92, 246, 0.22);
+            border-radius: 8px;
+            padding: 8px 6px;
+            margin-bottom: 14px;
+            font-size: 0.75rem;
+        }
+
+        .team-stats-mini span strong {
+            display: block;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--accent-cyan);
+            font-size: 0.88rem;
+        }
+
+        .roster-list {
+            list-style: none;
+            text-align: left;
+            background: rgba(7, 5, 15, 0.65);
+            padding: 12px 14px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            font-size: 0.85rem;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            flex: 1;
+        }
+
+        .roster-list li {
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #d1d5db;
+        }
+
+        .roster-list li:last-child {
+            border-bottom: none;
+        }
+
+        .roster-list li strong {
+            color: #ffffff;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.82rem;
+            letter-spacing: 0.5px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            background: rgba(139, 92, 246, 0.15);
+            border: 1px solid rgba(139, 92, 246, 0.4);
+            color: #c4b5fd;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.72rem;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1px;
+        }
+
+        /* ZÁPASY */
+        .match-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .match-tab-btn {
+            background: rgba(20, 16, 38, 0.8);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            padding: 10px 22px;
+            border-radius: 30px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .match-tab-btn.active, .match-tab-btn:hover {
+            border-color: var(--accent-cyan);
+            color: #fff;
+            background: rgba(139, 92, 246, 0.22);
+        }
+
+        .matches-container {
+            max-width: 1020px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .match-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 22px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 18px;
+            transition: all 0.25s ease;
+        }
+
+        .match-card:hover {
+            background: rgba(29, 23, 54, 0.85);
+            border-color: var(--primary);
+            transform: translateX(5px);
+            box-shadow: 0 8px 25px rgba(139, 92, 246, 0.2);
+        }
+
+        .game-tag {
+            background: rgba(139, 92, 246, 0.2);
+            border: 1px solid rgba(139, 92, 246, 0.4);
+            color: #c4b5fd;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            min-width: 195px;
+            text-align: center;
+        }
+
+        .match-info {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.08rem;
+        }
+
+        .match-info .team-name {
+            font-weight: 700;
+        }
+
+        .match-info .vs {
+            color: var(--accent-cyan);
+            font-size: 0.88rem;
+            font-weight: 900;
+            padding: 4px 10px;
+            background: rgba(6, 182, 212, 0.12);
+            border-radius: 4px;
+        }
+
+        .score-win {
+            color: var(--accent-green);
+            font-weight: 900;
+            padding: 4px 10px;
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            border-radius: 4px;
+            font-size: 0.95rem;
+        }
+
+        .match-info .opponent {
+            color: var(--text-muted);
+        }
+
+        .match-time {
+            color: #d1d5db;
+            font-size: 0.86rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .match-time i {
+            color: var(--primary);
+        }
+
+        .btn-small {
+            background: rgba(139, 92, 246, 0.2);
+            border: 1px solid rgba(139, 92, 246, 0.4);
+            color: #ffffff;
+            padding: 9px 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.25s ease;
+            cursor: pointer;
+        }
+
+        .btn-small:hover {
+            background: var(--primary);
+            box-shadow: 0 0 18px var(--primary-glow);
+            transform: translateY(-2px);
+        }
+
+        /* MERCH + SNACKY (8 POLOŽIEK = 2 ROVNOMERNÉ RIADKY PO 4 KARTÁCH, LEN IKONKY) */
+        .shop-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        .product-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 18px;
+            text-align: center;
+            transition: all 0.35s ease;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 15px 35px rgba(6, 182, 212, 0.2);
+        }
+
+        .product-visual {
+            height: 175px;
+            background: rgba(7, 5, 15, 0.85);
+            border-radius: 10px;
+            margin-bottom: 14px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(139, 92, 246, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .product-icon {
+            font-size: 3.6rem;
+            color: #a78bfa;
+            filter: drop-shadow(0 0 14px rgba(139, 92, 246, 0.45));
+            transition: transform 0.3s ease;
+        }
+
+        .product-icon.cyan {
+            color: #22d3ee;
+            filter: drop-shadow(0 0 14px rgba(6, 182, 212, 0.45));
+        }
+
+        .product-card:hover .product-icon {
+            transform: scale(1.1);
+        }
+
+        .product-tag {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 2;
+            background: rgba(6, 182, 212, 0.2);
+            border: 1px solid var(--accent-cyan);
+            color: #67e8f9;
+            font-size: 0.62rem;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1px;
+        }
+
+        .product-rating {
+            color: #fbbf24;
+            font-size: 0.75rem;
+            margin-bottom: 6px;
+        }
+
+        .product-card h3 {
+            font-size: 1.05rem;
+            margin-bottom: 6px;
+        }
+
+        .product-desc {
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            margin-bottom: 12px;
+            line-height: 1.45;
+        }
+
+        .size-select {
+            background: rgba(7, 5, 15, 0.85);
+            border: 1px solid rgba(139, 92, 246, 0.35);
+            color: #fff;
+            padding: 7px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            margin-bottom: 12px;
+            width: 100%;
+        }
+
+        .product-price {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: var(--accent-cyan);
+            margin-bottom: 12px;
+            margin-top: auto;
+        }
+
+        /* NOVINKY */
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 28px;
+            max-width: 1260px;
+            margin: 0 auto;
+        }
+
+        .news-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid var(--border-subtle);
+            transition: all 0.35s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .news-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--primary);
+            box-shadow: 0 15px 35px rgba(139, 92, 246, 0.25);
+        }
+
+        .news-img-wrapper {
+            overflow: hidden;
+            height: 200px;
+            position: relative;
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(6, 182, 212, 0.2));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .news-category {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            background: rgba(7, 5, 15, 0.85);
+            border: 1px solid var(--border-subtle);
+            color: #ddd6fe;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .news-content {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .news-date {
+            font-size: 0.78rem;
+            color: var(--accent-cyan);
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+        }
+
+        .news-content h3 {
+            font-size: 1.22rem;
+            margin: 10px 0 12px;
+            line-height: 1.4;
+        }
+
+        .news-excerpt {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.65;
+            margin-bottom: 18px;
+            flex: 1;
+        }
+
+        .read-more {
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: color 0.2s, gap 0.2s;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+        }
+
+        .read-more:hover {
+            color: #a78bfa;
+            gap: 12px;
+        }
+
+        /* O NÁS (BOHATÉ ROZLOŽENIE: ÚVOD + 4 PILIERE + ČASOVÁ OS + TROFEJE) */
+        .about-page-content {
+            padding: 10px 5% 100px;
+            max-width: 1260px;
+            margin: 0 auto;
+        }
+
+        .about-grid-custom {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 44px;
+            align-items: center;
+            margin-bottom: 65px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 36px;
+        }
+
+        .about-text-box h3 {
+            font-size: 2rem;
+            margin-bottom: 16px;
+            line-height: 1.25;
+        }
+
+        .about-text-box h3 span {
+            color: var(--primary);
+        }
+
+        .about-text-box p {
+            color: var(--text-muted);
+            line-height: 1.75;
+            margin-bottom: 14px;
+            font-size: 0.96rem;
+        }
+
+        .about-highlights {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 20px 0 24px;
+        }
+
+        .about-highlight-item {
+            background: rgba(7, 5, 15, 0.8);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        .about-highlight-item i {
+            color: var(--accent-cyan);
+            font-size: 1.15rem;
+        }
+
+        .about-img-box img {
+            width: 100%;
+            height: 360px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 1px solid rgba(139, 92, 246, 0.45);
+            box-shadow: 0 15px 40px rgba(139, 92, 246, 0.25);
+        }
+
+        .pillars-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 22px;
+            margin-bottom: 65px;
+        }
+
+        .pillar-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 24px;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .pillar-card:hover {
+            transform: translateY(-6px);
+            border-color: var(--accent-cyan);
+        }
+
+        .pillar-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: rgba(139, 92, 246, 0.16);
+            border: 1px solid rgba(139, 92, 246, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            color: #a78bfa;
+            margin-bottom: 14px;
+        }
+
+        .pillar-card h4 {
+            font-size: 1.05rem;
+            margin-bottom: 10px;
+        }
+
+        .pillar-card p {
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            line-height: 1.65;
+        }
+
+        .timeline-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 65px;
+        }
+
+        .timeline-box h3 {
+            margin-bottom: 24px;
+            font-size: 1.3rem;
+            text-align: center;
+        }
+
+        .timeline-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .timeline-step {
+            background: rgba(7, 5, 15, 0.8);
+            border-left: 3px solid var(--accent-cyan);
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .timeline-year {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--accent-cyan);
+            font-size: 0.9rem;
+            font-weight: 800;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .timeline-step strong {
+            display: block;
+            font-size: 0.98rem;
+            margin-bottom: 6px;
+        }
+
+        .timeline-step p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            line-height: 1.55;
+        }
+
+        .trophies-banner {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 32px;
+        }
+
+        .trophies-banner h3 {
+            margin-bottom: 22px;
+            font-size: 1.3rem;
+            text-align: center;
+        }
+
+        .trophies-list {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .trophy-item {
+            background: rgba(7, 5, 15, 0.82);
+            border: 1px solid rgba(6, 182, 212, 0.25);
+            border-radius: 10px;
+            padding: 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .trophy-item i {
+            font-size: 1.6rem;
+            color: #fbbf24;
+        }
+
+        .trophy-item strong {
+            display: block;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.88rem;
+            margin-bottom: 3px;
+        }
+
+        .trophy-item span {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        /* NÁBOROVÁ SEKCIA (TRYOUTS) */
+        .tryouts-layout {
+            max-width: 1120px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 0.95fr 1.05fr;
+            gap: 32px;
+            align-items: start;
+        }
+
+        .open-roles-box, .tryouts-box {
+            background: var(--bg-card);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 34px;
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.4);
+        }
+
+        .role-item {
+            background: rgba(7, 5, 15, 0.82);
+            border: 1px solid rgba(139, 92, 246, 0.25);
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-top: 14px;
+        }
+
+        .role-item strong {
+            display: block;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        .role-item span {
+            font-size: 0.84rem;
+            color: var(--accent-cyan);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #d1d5db;
+        }
+
+        .form-control {
+            width: 100%;
+            background: rgba(7, 5, 15, 0.85);
+            border: 1px solid var(--border-subtle);
+            color: #ffffff;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.95rem;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 14px rgba(6, 182, 212, 0.25);
+        }
+
+        textarea.form-control {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-status {
+            margin-top: 16px;
+            font-size: 0.9rem;
+            color: var(--accent-cyan);
+            display: none;
+        }
+
+        /* TOAST NOTIFIKÁCIA */
+        .toast-banner {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: rgba(16, 12, 32, 0.95);
+            border: 1px solid var(--accent-cyan);
+            color: #fff;
+            padding: 14px 20px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 2500;
+            opacity: 0;
+            transform: translateY(15px);
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+
+        .toast-banner.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* MODÁLNE OKNO / KOŠÍK */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(4, 3, 10, 0.78);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 2000;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 520px;
+            background: #120d24;
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 28px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+            position: relative;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.3rem;
+            cursor: pointer;
+        }
+
+        .modal-close:hover {
+            color: #fff;
+        }
+
+        .cart-items {
+            list-style: none;
+            margin: 16px 0;
+            max-height: 240px;
+            overflow-y: auto;
+        }
+
+        .cart-items li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 0.92rem;
+        }
+
+        .promo-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            margin: 18px 0;
+        }
+
+        /* PÄTIČKA */
+        footer {
+            background: rgba(5, 3, 11, 0.92);
+            border-top: 1px solid var(--border-subtle);
+            padding: 45px 5% 30px;
+            margin-top: auto;
+        }
+
+        .footer-inner {
+            max-width: 1260px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 22px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s ease;
+        }
+
+        .footer-links a:hover {
+            color: #fff;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 14px;
+        }
+
+        .social-links a {
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            background: rgba(139, 92, 246, 0.14);
+            border: 1px solid var(--border-subtle);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: all 0.25s ease;
+        }
+
+        .social-links a:hover {
+            background: var(--primary);
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .footer-copy {
+            width: 100%;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            margin-top: 28px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* RESPONZIVITA */
+        @media (max-width: 1100px) {
+            .teams-grid,
+            .shop-grid,
+            .pillars-grid,
+            .timeline-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .home-widgets-grid,
+            .news-grid,
+            .trophies-list {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 900px) {
+            nav {
+                position: fixed;
+                top: 85px;
+                left: 0;
+                width: 100%;
+                background: rgba(7, 5, 15, 0.97);
+                border-bottom: 1px solid var(--border-subtle);
+                padding: 20px 5%;
+                display: none;
+            }
+
+            nav.open {
+                display: block;
+            }
+
+            nav ul {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .mobile-menu-btn {
+                display: inline-flex;
+            }
+
+            .about-grid-custom,
+            .tryouts-layout,
+            .stats-bar {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .teams-grid,
+            .shop-grid,
+            .pillars-grid,
+            .timeline-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div id="cursor-glow"></div>
+<div class="bg-wrapper"></div>
+<div class="cyber-grid"></div>
+
+<!-- PLÁVAJÚCE HERNÉ IKONY -->
+<div class="gaming-bg-elements" aria-hidden="true">
+    <div class="floating-gear gear-1"><i class="fa-solid fa-gamepad"></i></div>
+    <div class="floating-gear gear-2"><i class="fa-solid fa-keyboard"></i></div>
+    <div class="floating-gear gear-3"><i class="fa-solid fa-computer-mouse"></i></div>
+    <div class="floating-gear gear-4"><i class="fa-solid fa-headset"></i></div>
+    <div class="floating-gear gear-5"><i class="fa-solid fa-trophy"></i></div>
+    <div class="floating-gear gear-6"><i class="fa-solid fa-microchip"></i></div>
+    <div class="floating-gear gear-7"><i class="fa-solid fa-crosshairs"></i></div>
+    <div class="floating-gear gear-8"><i class="fa-solid fa-bolt"></i></div>
+</div>
+
+<!-- HLAVIČKA -->
+<header>
+    <a href="#home" class="logo-container" data-target="home">
+        <svg class="vf-logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+                <linearGradient id="vfGrad" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#a78bfa"/>
+                    <stop offset="55%" stop-color="#8b5cf6"/>
+                    <stop offset="100%" stop-color="#06b6d4"/>
+                </linearGradient>
+            </defs>
+            <polygon points="32,4 56,18 56,46 32,60 8,46 8,18" stroke="url(#vfGrad)" stroke-width="3" fill="rgba(139,92,246,0.12)"/>
+            <path class="vf-core-pulse" d="M18 19L32 46L46 19H38.5L32 33L25.5 19H18Z" fill="url(#vfGrad)"/>
+        </svg>
+        <div class="brand-name">VORTEX<span>FORGE</span></div>
+    </a>
+
+    <nav id="main-nav">
+        <ul>
+            <li><a href="#home" class="nav-link active" data-target="home">Domov</a></li>
+            <li><a href="#teams" class="nav-link" data-target="teams">Tímy</a></li>
+            <li><a href="#matches" class="nav-link" data-target="matches">Zápasy</a></li>
+            <li><a href="#shop" class="nav-link" data-target="shop">Merch</a></li>
+            <li><a href="#news" class="nav-link" data-target="news">Novinky</a></li>
+            <li><a href="#about" class="nav-link" data-target="about">O nás</a></li>
+            <li><a href="#tryouts" class="nav-link" data-target="tryouts">Nábor</a></li>
+        </ul>
+    </nav>
+
+    <div class="header-actions">
+        <button class="cart-badge-btn" id="open-cart-btn" aria-label="Otvoriť košík">
+            <i class="fa-solid fa-bag-shopping"></i>
+            <span class="cart-count" id="cart-count">0</span>
+        </button>
+        <a href="#tryouts" class="btn-primary nav-link" data-target="tryouts">
+            <span class="live-dot"></span> Nábor
+        </a>
+        <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Menu">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+    </div>
+</header>
+
+<!-- DOMOV -->
+<section id="page-home" class="page-section">
+    <div class="hero">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <i class="fa-solid fa-bolt"></i> Sezóna 2026 • Central Europe
+            </div>
+            <h1>VORTEX<span>FORGE</span> ESPORT</h1>
+            <p class="hero-subtitle">
+                Profesionálna herná organizácia spájajúca špičkové CS2, Valorant, League of Legends a Rocket League zostavy s vlastným analytickým zázemím, dennými scrimami a akadémiou pre nové talenty.
+            </p>
+            <div class="hero-buttons">
+                <a href="#teams" class="btn-primary nav-link" data-target="teams">
+                    <i class="fa-solid fa-users"></i> Preskúmať tímy
+                </a>
+                <a href="#matches" class="btn-secondary nav-link" data-target="matches">
+                    <i class="fa-solid fa-calendar-days"></i> Harmonogram zápasov
+                </a>
+            </div>
+
+            <div class="next-match-banner">
+                <div class="next-match-label">
+                    <span>Najbližší zápas • CS2 Central Cup</span>
+                    <strong>VortexForge vs. NordPulse</strong>
+                </div>
+                <div class="countdown-boxes" id="match-countdown">
+                    <div class="countdown-box"><span class="num" id="cd-days">02</span><span class="unit">Dni</span></div>
+                    <div class="countdown-box"><span class="num" id="cd-hours">14</span><span class="unit">Hod</span></div>
+                    <div class="countdown-box"><span class="num" id="cd-mins">35</span><span class="unit">Min</span></div>
+                    <div class="countdown-box"><span class="num" id="cd-secs">00</span><span class="unit">Sek</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="esport-ticker">
+        <div class="ticker-track">
+            <div class="ticker-content">
+                <span><i class="fa-solid fa-trophy"></i> VORTEXFORGE CS2 V SEMIFINÁLE CENTRAL CUPU</span>
+                <span><i class="fa-solid fa-fire"></i> OTVORENÝ NÁBOR DO AKADÉMIE • VALORANT & LOL</span>
+                <span><i class="fa-solid fa-shirt"></i> NOVÁ KOLEKCIA PRO JERSEY 2026 DOSTUPNÁ</span>
+                <span><i class="fa-solid fa-tag"></i> ZĽAVOVÝ KÓD VF2026 PRE -10 % V KOŠÍKU</span>
+            </div>
+            <div class="ticker-content" aria-hidden="true">
+                <span><i class="fa-solid fa-trophy"></i> VORTEXFORGE CS2 V SEMIFINÁLE CENTRAL CUPU</span>
+                <span><i class="fa-solid fa-fire"></i> OTVORENÝ NÁBOR DO AKADÉMIE • VALORANT & LOL</span>
+                <span><i class="fa-solid fa-shirt"></i> NOVÁ KOLEKCIA PRO JERSEY 2026 DOSTUPNÁ</span>
+                <span><i class="fa-solid fa-tag"></i> ZĽAVOVÝ KÓD VF2026 PRE -10 % V KOŠÍKU</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="stats-bar">
+        <div class="stat-item">
+            <h3>18+</h3>
+            <p>Turnajových pódií</p>
+        </div>
+        <div class="stat-item">
+            <h3>4</h3>
+            <p>Aktívne divízie</p>
+        </div>
+        <div class="stat-item">
+            <h3>120k+</h3>
+            <p>Fanúšikov komunity</p>
+        </div>
+        <div class="stat-item">
+            <h3>24/7</h3>
+            <p>Bootcamp & Analytika</p>
+        </div>
+    </div>
+
+    <div class="home-widgets-grid">
+        <div class="home-widget-card">
+            <div>
+                <div class="mvp-poll-header">
+                    <h3><i class="fa-solid fa-crown" style="color: var(--accent-cyan);"></i> MVP hlasovanie</h3>
+                    <span class="status-badge">LIVE</span>
+                </div>
+                <div class="mvp-options">
+                    <button type="button" class="mvp-btn" data-player="Kairo">
+                        <span>Kairo (CS2)</span>
+                        <span class="mvp-votes" id="votes-Kairo">42 hlasov</span>
+                    </button>
+                    <button type="button" class="mvp-btn" data-player="Vexen">
+                        <span>Vexen (CS2)</span>
+                        <span class="mvp-votes" id="votes-Vexen">58 hlasov</span>
+                    </button>
+                    <button type="button" class="mvp-btn" data-player="Nyx">
+                        <span>Nyx (VAL)</span>
+                        <span class="mvp-votes" id="votes-Nyx">31 hlasov</span>
+                    </button>
+                    <button type="button" class="mvp-btn" data-player="Bram">
+                        <span>Bram (LoL)</span>
+                        <span class="mvp-votes" id="votes-Bram">27 hlasov</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="home-widget-card">
+            <div>
+                <div class="mvp-poll-header">
+                    <h3><i class="fa-solid fa-clapperboard" style="color: #a78bfa;"></i> Highlight týždňa</h3>
+                    <span class="status-badge">CS2 CLUTCH</span>
+                </div>
+                <div class="highlight-preview">
+                    <div class="highlight-play-circle"><i class="fa-solid fa-play"></i></div>
+                    <div>
+                        <strong style="font-family: 'Orbitron', sans-serif; font-size: 0.9rem; display: block; margin-bottom: 4px;">Vexen 1v4 AWP na Nuke</strong>
+                        <span style="color: var(--text-muted); font-size: 0.82rem;">Štvrťfinále Central Cup • Kolo 23</span>
+                    </div>
+                </div>
+            </div>
+            <button type="button" class="btn-secondary watch-stream-btn" data-match="Vexen 1v4 AWP Clutch (Záznam)">
+                <i class="fa-solid fa-tv"></i> Prehrať záznam
+            </button>
+        </div>
+
+        <div class="home-widget-card">
+            <div>
+                <div class="mvp-poll-header">
+                    <h3><i class="fa-solid fa-dice" style="color: var(--accent-cyan);"></i> Simulátor BO3 série</h3>
+                    <span class="status-badge">INTERAKTÍVNE</span>
+                </div>
+                <div class="sim-result-box" id="sim-result-box">
+                    <strong style="font-family: 'Orbitron', sans-serif; color: var(--accent-cyan); font-size: 0.95rem;">Pripravené na simuláciu</strong>
+                    <span style="color: var(--text-muted); font-size: 0.82rem; margin-top: 4px;">VortexForge vs. NordPulse (BO3)</span>
+                </div>
+            </div>
+            <button type="button" class="btn-primary" id="simulate-series-btn">
+                <i class="fa-solid fa-bolt"></i> Simulovať zápas
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- TÍMY -->
+<section id="page-teams" class="page-section teams-section">
+    <div class="section-title">
+        <h2>NAŠE <span>TÍMY</span></h2>
+        <p>Štyri súťažné divízie s vlastným taktickým vedením, denným tréningovým režimom a detailnou analýzou zápasov.</p>
+    </div>
+
+    <div class="teams-grid">
+        <div class="team-card tilt-card">
+            <div class="team-icon"><i class="fa-solid fa-crosshairs"></i></div>
+            <h3>VortexForge CS2</h3>
+            <p class="team-desc">Agresívna stredoeurópska zostava zameraná na kontrolu mapy a rýchle exekúcie.</p>
+            <div class="team-stats-mini">
+                <span><strong>71 %</strong>Winrate</span>
+                <span><strong>#14</strong>EU Rank</span>
+                <span><strong>Marek</strong>Coach</span>
+            </div>
+            <ul class="roster-list">
+                <li><span>IGL / Entry</span> <strong>Kairo</strong></li>
+                <li><span>AWPer</span> <strong>Vexen</strong></li>
+                <li><span>Rifler</span> <strong>Zedon</strong></li>
+                <li><span>Support</span> <strong>Riven</strong></li>
+                <li><span>Anchor</span> <strong>Tarek</strong></li>
+            </ul>
+            <span class="status-badge">Aktívny Roster</span>
+        </div>
+
+        <div class="team-card tilt-card">
+            <div class="team-icon"><i class="fa-solid fa-shield-halved"></i></div>
+            <h3>VortexForge Valorant</h3>
+            <p class="team-desc">Taktický tím s variabilnými zostavami agentov a silnou mid-round koordináciou.</p>
+            <div class="team-stats-mini">
+                <span><strong>68 %</strong>Winrate</span>
+                <span><strong>Top 8</strong>VCL</span>
+                <span><strong>Lukas</strong>Coach</span>
+            </div>
+            <ul class="roster-list">
+                <li><span>Duelist</span> <strong>Nyx</strong></li>
+                <li><span>Controller</span> <strong>Sora</strong></li>
+                <li><span>Initiator</span> <strong>Kael</strong></li>
+                <li><span>Sentinel</span> <strong>Dorian</strong></li>
+                <li><span>Flex</span> <strong>Mirel</strong></li>
+            </ul>
+            <span class="status-badge">VCL Challenger</span>
+        </div>
+
+        <div class="team-card tilt-card">
+            <div class="team-icon"><i class="fa-solid fa-dragon"></i></div>
+            <h3>VortexForge LoL</h3>
+            <p class="team-desc">Zostava stavaná na kontrole objektívov, tímových bojoch a precíznej makro hre.</p>
+            <div class="team-stats-mini">
+                <span><strong>65 %</strong>Winrate</span>
+                <span><strong>Playoffs</strong>Prime</span>
+                <span><strong>Dávid</strong>Coach</span>
+            </div>
+            <ul class="roster-list">
+                <li><span>Top</span> <strong>Bram</strong></li>
+                <li><span>Jungle</span> <strong>Valko</strong></li>
+                <li><span>Mid</span> <strong>Lorian</strong></li>
+                <li><span>ADC</span> <strong>Jinxis</strong></li>
+                <li><span>Support</span> <strong>Thal</strong></li>
+            </ul>
+            <span class="status-badge">Regionálna Liga</span>
+        </div>
+
+        <div class="team-card tilt-card">
+            <div class="team-icon"><i class="fa-solid fa-car-burst"></i></div>
+            <h3>VortexForge RL</h3>
+            <p class="team-desc">Rýchla mechanická divízia s vysokým tempom rotácií a presnými protiútokmi.</p>
+            <div class="team-stats-mini">
+                <span><strong>74 %</strong>Winrate</span>
+                <span><strong>RLCS</strong>Open</span>
+                <span><strong>Filip</strong>Coach</span>
+            </div>
+            <ul class="roster-list">
+                <li><span>Striker</span> <strong>Aero</strong></li>
+                <li><span>Midfield</span> <strong>Flux</strong></li>
+                <li><span>Defender</span> <strong>Krono</strong></li>
+                <li><span>Sub</span> <strong>Zeno</strong></li>
+            </ul>
+            <span class="status-badge">RLCS Divízia</span>
+        </div>
+    </div>
+</section>
+
+<!-- ZÁPASY -->
+<section id="page-matches" class="page-section tournaments-section">
+    <div class="section-title">
+        <h2>TURNAJE A <span>ZÁPASY</span></h2>
+        <p>Sleduj nadchádzajúce stretnutia našich tímov alebo si prehliadni výsledky z posledných kôl.</p>
+    </div>
+
+    <div class="match-tabs">
+        <button type="button" class="match-tab-btn active" data-match-tab="upcoming">Nadchádzajúce zápasy</button>
+        <button type="button" class="match-tab-btn" data-match-tab="results">Posledné výsledky</button>
+    </div>
+
+    <div class="matches-container" id="matches-upcoming">
+        <div class="match-card">
+            <span class="game-tag">CS2 • CENTRAL CUP</span>
+            <div class="match-info">
+                <span class="team-name">VortexForge</span>
+                <span class="vs">VS</span>
+                <span class="opponent">NordPulse</span>
+            </div>
+            <div class="match-time">
+                <i class="fa-regular fa-clock"></i> 10. 12. 2026 • 19:30 CET
+            </div>
+            <div style="display: flex; gap: 8px;">
+                <button class="btn-small remind-btn" data-match="VortexForge vs. NordPulse">
+                    <i class="fa-regular fa-bell"></i> Pripomenúť
+                </button>
+                <button class="btn-small watch-stream-btn" data-match="VortexForge vs. NordPulse (CS2)">
+                    <i class="fa-solid fa-play"></i> Stream
+                </button>
+            </div>
+        </div>
+
+        <div class="match-card">
+            <span class="game-tag">VALORANT • CHALLENGERS</span>
+            <div class="match-info">
+                <span class="team-name">VortexForge</span>
+                <span class="vs">VS</span>
+                <span class="opponent">IronClad</span>
+            </div>
+            <div class="match-time">
+                <i class="fa-regular fa-clock"></i> 12. 12. 2026 • 17:00 CET
+            </div>
+            <div style="display: flex; gap: 8px;">
+                <button class="btn-small remind-btn" data-match="VortexForge vs. IronClad">
+                    <i class="fa-regular fa-bell"></i> Pripomenúť
+                </button>
+                <button class="btn-small watch-stream-btn" data-match="VortexForge vs. IronClad (Valorant)">
+                    <i class="fa-solid fa-play"></i> Stream
+                </button>
+            </div>
+        </div>
+
+        <div class="match-card">
+            <span class="game-tag">LOL • PRIME SERIES</span>
+            <div class="match-info">
+                <span class="team-name">VortexForge</span>
+                <span class="vs">VS</span>
+                <span class="opponent">Astra Gaming</span>
+            </div>
+            <div class="match-time">
+                <i class="fa-regular fa-clock"></i> 15. 12. 2026 • 18:00 CET
+            </div>
+            <div style="display: flex; gap: 8px;">
+                <button class="btn-small remind-btn" data-match="VortexForge vs. Astra Gaming">
+                    <i class="fa-regular fa-bell"></i> Pripomenúť
+                </button>
+                <button class="btn-small watch-stream-btn" data-match="VortexForge vs. Astra Gaming (LoL)">
+                    <i class="fa-solid fa-play"></i> Stream
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="matches-container" id="matches-results" style="display: none;">
+        <div class="match-card">
+            <span class="game-tag">CS2 • ŠTVRŤFINÁLE</span>
+            <div class="match-info">
+                <span class="team-name">VortexForge</span>
+                <span class="score-win">2 : 0</span>
+                <span class="opponent">SilverFang</span>
+            </div>
+            <div class="match-time">
+                <i class="fa-solid fa-map"></i> Nuke (13:8) • Ancient (13:10)
+            </div>
+            <span class="status-badge">VÝHRA</span>
+        </div>
+
+        <div class="match-card">
+            <span class="game-tag">ROCKET LEAGUE • RLCS</span>
+            <div class="match-info">
+                <span class="team-name">VortexForge</span>
+                <span class="score-win">4 : 1</span>
+                <span class="opponent">NovaShift</span>
+            </div>
+            <div class="match-time">
+                <i class="fa-solid fa-trophy"></i> Postup do horného pavúka
+            </div>
+            <span class="status-badge">VÝHRA</span>
+        </div>
+
+        <div class="match-card">
+            <span class="game-tag">VALORANT • SKUPINA B</span>
+            <div class="match-info">
+                <span class="team-name">VortexForge</span>
+                <span class="score-win">2 : 1</span>
+                <span class="opponent">Eclipse EU</span>
+            </div>
+            <div class="match-time">
+                <i class="fa-solid fa-map"></i> Ascent • Haven • Lotus
+            </div>
+            <span class="status-badge">VÝHRA</span>
+        </div>
+    </div>
+</section>
+
+<!-- OBCHOD / MERCH + SNACKY (8 POLOŽIEK = 2 ROVNOMERNÉ RIADKY PO 4 KARTÁCH, LEN IKONKY) -->
+<section id="page-shop" class="page-section shop-section">
+    <div class="section-title">
+        <h2>OFICIÁLNY <span>MERCH</span></h2>
+        <p>Kompletná kolekcia oblečenia, herných doplnkov a výživy pre hráčov. Použi kód <strong>VF2026</strong> pre 10 % zľavu.</p>
+    </div>
+
+    <div class="shop-grid">
+        <div class="product-card">
+            <div class="product-visual">
+                <span class="product-tag">DRES</span>
+                <i class="fa-solid fa-shirt product-icon"></i>
+            </div>
+            <div class="product-rating"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i> (4.9)</div>
+            <h3>VortexForge Pro Jersey 2026</h3>
+            <p class="product-desc">Priedušný turnajový dres s vyšívaným logom organizácie.</p>
+            <select class="size-select" aria-label="Veľkosť dresu">
+                <option value="S">Veľkosť: S</option>
+                <option value="M" selected>Veľkosť: M</option>
+                <option value="L">Veľkosť: L</option>
+                <option value="XL">Veľkosť: XL</option>
+            </select>
+            <div class="product-price">59,00 €</div>
+            <button type="button" class="btn-primary add-to-cart-btn" data-name="VortexForge Pro Jersey 2026" data-price="59">
+                <i class="fa-solid fa-cart-plus"></i> Pridať do košíka
+            </button>
+        </div>
+
+        <div class="product-card">
+            <div class="product-visual">
+                <span class="product-tag">MIKINA</span>
+                <i class="fa-solid fa-vest-patches product-icon cyan"></i>
+            </div>
+            <div class="product-rating"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i> (5.0)</div>
+            <h3>Cyber Hoodie Obsidian</h3>
+            <p class="product-desc">Prémiová ťažká bavlna s reflexnou potlačou na chrbte.</p>
+            <select class="size-select" aria-label="Veľkosť mikiny">
+                <option value="S">Veľkosť: S</option>
+                <option value="M">Veľkosť: M</option>
+                <option value="L" selected>Veľkosť: L</option>
+                <option value="XL">Veľkosť: XL</option>
+            </select>
+            <div class="product-price">74,00 €</div>
+            <button type="button" class="btn-primary add-to-cart-btn" data-name="Cyber Hoodie Obsidian" data-price="74">
+                <i class="fa-solid fa-cart-plus"></i> Pridať do košíka
+            </button>
+        </div>
+
+        <div class="product-card">
+            <div class="product-visual">
+                <span class="product-tag">PODLOŽKA</span>
+                <i class="fa-solid fa-computer-mouse product-icon"></i>
+            </div>
+            <div class="product-rating"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i> (4.8)</div>
+            <h3>XL Deskmat Control</h3>
+            <p class="product-desc">Rozmer 900×400 mm s obšitými okrajmi pre presný aim.</p>
+            <div class="product-price">29,00 €</div>
+            <button type="button" class="btn-primary add-to-cart-btn" data-name="XL Deskmat Control" data-price="29">
+                <i class="fa-solid fa-cart-plus"></i> Pridať do košíka
+            </button>
+        </div>
+
+        <div class="product-card">
+            <div class="product-visual">
+                <span class="product-tag">VÝŽIVA</span>
+                <i class="fa-solid fa-bolt product-icon cyan"></i>
+            </div>
+            <div class="product-rating"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i> (4.9)</div>
+            <h3>Vortex Focus Boost</h3>
+            <p class="product-desc">40 dávok bez cukru s L-theanínom a vitamínmi skupiny B.</p>
+            <div class="product-price">34,00 €</div>
+            <button type="button" class="btn-primary add-to-cart-btn" data-name="Vortex Focus Boost" data-price="34">
+                <i class="fa-solid fa-cart-plus"></i> Pridať do košíka
+            </button>
+        </div>
+
+        <div class="product-card">
+            <div class="product-visual">
+                <span class="product-tag">SNACK</span>
+                <i class="fa-solid fa-cookie-bite product-icon"></i>
+            </div>
+            <div class="product-rating"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i> (4.9)</div>
+            <h3>Clutch Protein Bites</h3>
+            <p class="product-desc">Chrumkavý proteínový snack medzi mapami (balenie 12 ks).</p>
+            <div class="product-price">24,00 €</div>
+            <button type="button" class="btn-primary add-to-cart-btn" data-name="Clutch Protein Bites" data-price="24">
+                <i class="fa-solid fa-cart-plus"></i> Pridať do košíka
+            </button>
+        </div>
+
+        <div class="product-card">
+            <div class="product-visual">
+                <span class="product-tag">HYDRATÁCIA</span>
+                <i class="fa-solid fa-glass-water product-icon cyan"></i>
+            </div>
+            <div class="product-rating"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i> (4.7)</div>
+            <h3>Cyber Hydro Electrolytes</h3>
+            <p class="product-desc">Elektrolyty s príchuťou yuzu & limetka pre dlhé scrimy.</p>
+            <div class="product-price">19,00 €</div>
+            <button type="button" class="btn-primary add-to-cart-btn" data-name="Cyber Hydro Electrolytes" data-price="19">
+                <i class="fa-solid fa-cart-plus"></i> Pridať do košíka
+            </button>
+        </div>
+
+        <div class="product-card">
+            <div class="product-visual">
+                <span class="product-tag">AUDIO</span>
+                <i class="fa-solid fa-headset product-icon"></i>
+            </div>
+            <div class="product-rating"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i> (4.9)</div>
+            <h3>Vortex Pro Headset V2</h3>
+            <p class="product-desc">Ľahké herné slúchadlá s čistým smerovým zvukom a mikrofónom.</p>
+            <div class="product-price">89,00 €</div>
+            <button type="button" class="btn-primary add-to-cart-btn" data-name="Vortex Pro Headset V2" data-price="89">
+                <i class="fa-solid fa-cart-plus"></i> Pridať do košíka
+            </button>
+        </div>
+
+        <div class="product-card">
+            <div class="product-visual">
+                <span class="product-tag">KEYCAPS</span>
+                <i class="fa-solid fa-keyboard product-icon cyan"></i>
+            </div>
+            <div class="product-rating"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i> (5.0)</div>
+            <h3>Neon Keycap Kit</h3>
+            <p class="product-desc">Sada PBT klávesov s fialovo-azúrovými akcentmi pre mechanické klávesnice.</p>
+            <div class="product-price">39,00 €</div>
+            <button type="button" class="btn-primary add-to-cart-btn" data-name="Neon Keycap Kit" data-price="39">
+                <i class="fa-solid fa-cart-plus"></i> Pridať do košíka
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- NOVINKY -->
+<section id="page-news" class="page-section news-section">
+    <div class="section-title">
+        <h2>NAJNOVŠIE <span>SPRÁVY</span></h2>
+        <p>Reporty z turnajov, technologické novinky z nášho bootcampu a prehľad aktivít akadémie.</p>
+    </div>
+
+    <div class="news-grid">
+        <article class="news-card">
+            <div class="news-img-wrapper">
+                <span class="news-category">CS2 REPORT</span>
+                <i class="fa-solid fa-trophy" style="font-size: 4rem; color: #a78bfa;"></i>
+            </div>
+            <div class="news-content">
+                <span class="news-date">4. december 2026 • 3 min čítania</span>
+                <h3>CS2 zostava zvládla štvrťfinále 2:0</h3>
+                <p class="news-excerpt">Kairo a Vexen rozhodli kľúčové kolá na Nuke aj Ancient a posunuli tím do semifinále Central Cupu bez straty mapy.</p>
+                <button class="read-more open-article-btn"
+                        data-title="CS2 zostava zvládla štvrťfinále 2:0"
+                        data-body="Kairo a Vexen rozhodli kľúčové kolá na Nuke aj Ancient a posunuli tím do semifinále proti NordPulse. Vexen ukončil sériu s ratingom 1.38 a 18 otváracími duelmi.">
+                    Čítať celý článok <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </article>
+
+        <article class="news-card">
+            <div class="news-img-wrapper">
+                <span class="news-category">TECHNOLÓGIE</span>
+                <i class="fa-solid fa-microchip" style="font-size: 4rem; color: #22d3ee;"></i>
+            </div>
+            <div class="news-content">
+                <span class="news-date">28. november 2026 • 4 min čítania</span>
+                <h3>Nový analytický panel pre trénerov</h3>
+                <p class="news-excerpt">Nasadili sme interný nástroj, ktorý automaticky vyhodnocuje pozície, ekonomiku a úspešnosť exekúcií po každom scrimu.</p>
+                <button class="read-more open-article-btn"
+                        data-title="Nový analytický panel pre trénerov"
+                        data-body="Nový systém spája štatistiky zo scrimov s rozborom kľúčových momentov po zápasoch, vďaka čomu tréneri ušetria až 6 hodín prípravy týždenne.">
+                    Čítať celý článok <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </article>
+
+        <article class="news-card">
+            <div class="news-img-wrapper">
+                <span class="news-category">AKADÉMIA</span>
+                <i class="fa-solid fa-users-gear" style="font-size: 4rem; color: #c4b5fd;"></i>
+            </div>
+            <div class="news-content">
+                <span class="news-date">20. november 2026 • 2 min čítania</span>
+                <h3>Akadémia hľadá nové talenty na sezónu 2027</h3>
+                <p class="news-excerpt">Spúšťame zimné kolo skúšok pre mladých hráčov CS2 a Valorantu s možnosťou mentoringu a postupu do hlavnej zostavy.</p>
+                <button class="read-more open-article-btn"
+                        data-title="Akadémia hľadá nové talenty"
+                        data-body="Otvorený výber do akadémie zahŕňa testovacie scrimy, individuálny tréningový plán a mentoring od hráčov hlavnej zostavy.">
+                    Čítať celý článok <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </article>
+    </div>
+</section>
+
+<!-- O NÁS (BOHATÉ ROZLOŽENIE: ÚVOD + 4 PILIERE + ČASOVÁ OS + TROFEJE) -->
+<section id="page-about" class="page-section about-page-content">
+    <div class="section-title">
+        <h2>O <span>ORGANIZÁCII</span></h2>
+        <p>VortexForge stavia dlhodobý výkon na disciplíne, dátach, tímovom prostredí a systematickom rozvoji hráčov.</p>
+    </div>
+
+    <div class="about-grid-custom">
+        <div class="about-text-box">
+            <h3>Kto je VORTEX<span>FORGE</span></h3>
+            <p>
+                VortexForge vznikol ako ambiciózny e-športový projekt s jasným cieľom: dať talentovaným hráčom zo strednej Európy profesionálne zázemie, aké poznajú z najväčších medzinárodných scén.
+            </p>
+            <p>
+                Naše tímy trénujú podľa pevného harmonogramu, ktorý kombinuje individuálnu mechanickú prípravu, taktické rozbory súperov, mentálny koučing a tímovú komunikáciu.
+            </p>
+            <p>
+                Okrem hlavných zostáv kladieme dôraz aj na komunitu — organizujeme online turnaje, sledujeme zápasy s fanúšikmi a vychovávame novú generáciu cez vlastnú akadémiu.
+            </p>
+            <div class="about-highlights">
+                <div class="about-highlight-item"><i class="fa-solid fa-desktop"></i> 360Hz Pro Setup</div>
+                <div class="about-highlight-item"><i class="fa-solid fa-chart-line"></i> Vlastní analytici</div>
+                <div class="about-highlight-item"><i class="fa-solid fa-graduation-cap"></i> Akadémia talentov</div>
+                <div class="about-highlight-item"><i class="fa-solid fa-video"></i> Produkčné štúdio</div>
+            </div>
+            <a href="#tryouts" class="btn-primary nav-link" data-target="tryouts">
+                <i class="fa-solid fa-user-plus"></i> Prihlásiť sa na nábor
+            </a>
+        </div>
+        <div class="about-img-box">
+            <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1000&q=80"
+                 alt="VortexForge bootcamp">
+        </div>
+    </div>
+
+    <div class="pillars-grid">
+        <div class="pillar-card">
+            <div class="pillar-icon"><i class="fa-solid fa-building-shield"></i></div>
+            <h4>Bootcamp & Zázemie</h4>
+            <p>Špecializované tréningové miestnosti pre predturnajové sústredenia, stabilné pripojenie a priestor pre nerušenú tímovú prípravu.</p>
+        </div>
+        <div class="pillar-card">
+            <div class="pillar-icon"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
+            <h4>Dátová analytika</h4>
+            <p>Každý zápas a scrim vyhodnocujeme cez štatistiky ekonomiky, kľúčových duelov a rozloženia na mape pre rýchlejšie rozhodovanie.</p>
+        </div>
+        <div class="pillar-card">
+            <div class="pillar-icon"><i class="fa-solid fa-brain"></i></div>
+            <h4>Mentálna odolnosť</h4>
+            <p>Práca s koncentráciou, zvládaním stresu v rozhodujúcich kolách a zdravým režimom počas náročných turnajových víkendov.</p>
+        </div>
+        <div class="pillar-card">
+            <div class="pillar-icon"><i class="fa-solid fa-handshake-angle"></i></div>
+            <h4>Komunita & Tvorcovia</h4>
+            <p>Podporujeme streamerov, tvorcov obsahu a komunitné podujatia, ktoré spájajú fanúšikov naprieč všetkými divíziami.</p>
+        </div>
+    </div>
+
+    <div class="timeline-box">
+        <h3><i class="fa-solid fa-timeline" style="color: var(--accent-cyan); margin-right: 10px;"></i> Cesta organizácie VortexForge</h3>
+        <div class="timeline-grid">
+            <div class="timeline-step">
+                <span class="timeline-year">2023 • ZALOŽENIE</span>
+                <strong>Prvý CS tím a komunita</strong>
+                <p>Štart prvých online turnajov a vybudovanie jadra fanúšikovskej základne.</p>
+            </div>
+            <div class="timeline-step">
+                <span class="timeline-year">2024 • EXPANZIA</span>
+                <strong>Valorant a League of Legends</strong>
+                <p>Rozšírenie organizácie o nové súťažné divízie a prvé pódiové umiestnenia.</p>
+            </div>
+            <div class="timeline-step">
+                <span class="timeline-year">2025 • AKADÉMIA</span>
+                <strong>Vlastný analytický tím</strong>
+                <p>Spustenie rozvojového programu pre mladých hráčov a zavedenie dátovej analýzy.</p>
+            </div>
+            <div class="timeline-step">
+                <span class="timeline-year">2026 • SEZÓNA PRO</span>
+                <strong>4 divízie a nový merch</strong>
+                <p>Stabilná účasť v európskych ligách, Rocket League sekcia a kolekcia 2026.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="trophies-banner">
+        <h3><i class="fa-solid fa-trophy" style="color: #fbbf24; margin-right: 10px;"></i> Vybrané trofeje a úspechy</h3>
+        <div class="trophies-list">
+            <div class="trophy-item">
+                <i class="fa-solid fa-medal"></i>
+                <div>
+                    <strong>1. miesto • Winter Masters</strong>
+                    <span>CS2 Divízia • 2026</span>
+                </div>
+            </div>
+            <div class="trophy-item">
+                <i class="fa-solid fa-medal"></i>
+                <div>
+                    <strong>2. miesto • VCL Split</strong>
+                    <span>Valorant Divízia • 2026</span>
+                </div>
+            </div>
+            <div class="trophy-item">
+                <i class="fa-solid fa-medal"></i>
+                <div>
+                    <strong>1. miesto • Danube Cup</strong>
+                    <span>League of Legends • 2025</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- NÁBOR -->
+<section id="page-tryouts" class="page-section tryouts-section">
+    <div class="section-title">
+        <h2>NÁBOR <span>HRÁČOV</span></h2>
+        <p>Chceš hrať v súťažnom prostredí a posunúť svoje schopnosti na vyššiu úroveň? Pošli nám prihlášku.</p>
+    </div>
+
+    <div class="tryouts-layout">
+        <div class="open-roles-box">
+            <h3 style="margin-bottom: 10px;">Otvorené pozície</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.6;">Aktuálne prijímame prihlášky do hlavných zostáv, akadémie aj realizačného tímu:</p>
+            <div class="role-item">
+                <strong>CS2 Akadémia • Rifler / Support</strong>
+                <span>Požiadavka: FACEIT Level 9+ • Vek 16+</span>
+            </div>
+            <div class="role-item">
+                <strong>Valorant • Controller / Sentinel</strong>
+                <span>Požiadavka: Immortal 2+ • Komunikácia SK/CZ/EN</span>
+            </div>
+            <div class="role-item">
+                <strong>League of Legends • Jungle / Mid</strong>
+                <span>Požiadavka: Master+ • Skúsenosti z tímových hier</span>
+            </div>
+            <div class="role-item">
+                <strong>Dátový analytik / Video strihač</strong>
+                <span>Práca s demami, štatistikami alebo krátkym videom</span>
+            </div>
+        </div>
+
+        <div class="tryouts-box">
+            <form id="tryout-form">
+                <div class="form-group">
+                    <label for="nickname">Herný nick (IGN)</label>
+                    <input type="text" id="nickname" class="form-control" placeholder="Napr. KairoSVK" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Kontaktný e-mail</label>
+                    <input type="email" id="email" class="form-control" placeholder="hrac@email.sk" required>
+                </div>
+                <div class="form-group">
+                    <label for="game">Divízia / Rola</label>
+                    <select id="game" class="form-control">
+                        <option value="CS2">Counter-Strike 2</option>
+                        <option value="Valorant">Valorant</option>
+                        <option value="League of Legends">League of Legends</option>
+                        <option value="Rocket League">Rocket League</option>
+                        <option value="Analytik / Coach">Analytik / Tréner</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="notes">Odkaz na profil (FACEIT / Tracker) a skúsenosti</label>
+                    <textarea id="notes" class="form-control" placeholder="Uveď svoj aktuálny rank, odohrané turnaje a časovú dostupnosť..."></textarea>
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%;">
+                    <i class="fa-solid fa-paper-plane"></i> Odoslať prihlášku
+                </button>
+                <div class="form-status" id="tryout-status">
+                    Prihláška bola úspešne odoslaná. Trénerský tím sa ti čoskoro ozve.
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- TOAST NOTIFIKÁCIA -->
+<div class="toast-banner" id="toast-banner">
+    <i class="fa-solid fa-circle-check" style="color: var(--accent-cyan);"></i>
+    <span id="toast-text">Položka pridaná do košíka</span>
+</div>
+
+<!-- MODÁLNE OKNO (KOŠÍK / STREAM / ČLÁNOK) -->
+<div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3 id="modal-title">Košík</h3>
+            <button class="modal-close" id="modal-close" aria-label="Zavrieť">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div id="modal-body"></div>
+    </div>
+</div>
+
+<!-- PÄTIČKA -->
+<footer>
+    <div class="footer-inner">
+        <div class="brand-name">VORTEX<span>FORGE</span></div>
+        <div class="footer-links">
+            <a href="#teams" class="nav-link" data-target="teams">Tímy</a>
+            <a href="#matches" class="nav-link" data-target="matches">Zápasy</a>
+            <a href="#shop" class="nav-link" data-target="shop">Merch</a>
+            <a href="#about" class="nav-link" data-target="about">O nás</a>
+            <a href="#tryouts" class="nav-link" data-target="tryouts">Nábor</a>
+        </div>
+        <div class="social-links">
+            <a href="#" aria-label="Discord"><i class="fa-brands fa-discord"></i></a>
+            <a href="#" aria-label="Twitch"><i class="fa-brands fa-twitch"></i></a>
+            <a href="#" aria-label="X / Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+            <a href="#" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+        </div>
+        <div class="footer-copy">
+            &copy; 2026 VortexForge Esport. Všetky práva vyhradené.
+        </div>
+    </div>
+</footer>
+
+<script>
+    // NAVIGÁCIA MEDZI SEKCIAAMI
+    const sections = document.querySelectorAll('.page-section');
+    const navLinks = document.querySelectorAll('.nav-link');
+    const mainNav = document.getElementById('main-nav');
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+
+    function showSection(targetId) {
+        sections.forEach(sec => {
+            sec.style.display = 'none';
+        });
+        const activeSec = document.getElementById('page-' + targetId) || document.getElementById('page-home');
+        activeSec.style.display = 'block';
+
+        navLinks.forEach(link => {
+            link.classList.toggle('active', link.dataset.target === targetId);
+        });
+
+        mainNav.classList.remove('open');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    navLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            const target = link.dataset.target;
+            if (target) {
+                e.preventDefault();
+                showSection(target);
+            }
+        });
+    });
+
+    mobileMenuBtn.addEventListener('click', () => {
+        mainNav.classList.toggle('open');
+    });
+
+    // TOAST NOTIFIKÁCIA
+    const toastBanner = document.getElementById('toast-banner');
+    const toastText = document.getElementById('toast-text');
+    let toastTimeout;
+
+    function showToast(message) {
+        toastText.textContent = message;
+        toastBanner.classList.add('show');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+            toastBanner.classList.remove('show');
+        }, 2600);
+    }
+
+    // SIMULÁTOR BO3 SÉRIE NA DOMOVEJ STRÁNKE
+    const simBtn = document.getElementById('
